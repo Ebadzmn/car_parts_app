@@ -8,8 +8,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shimmer/shimmer.dart';
+
+import 'package:car_parts_app/core/injector/injector.dart';
+import 'package:car_parts_app/data/data_source/local/auth_local_datasource.dart';
 
 class CategoryPages extends StatefulWidget {
   const CategoryPages({super.key});
@@ -51,8 +54,15 @@ class _CategoryPagesState extends State<CategoryPages> {
         padding: EdgeInsets.only(bottom: 75.h), // pushes it above the bottom nav
         child: FloatingActionButton.extended(
           backgroundColor: Colors.yellow,
-          onPressed: () {
-            context.push(AppRoutes.AddNewCategoryScreen);
+          onPressed: () async {
+            final token = await sl<AuthLocalDatasource>().getToken();
+            if (!context.mounted) return;
+            
+            if (token != null && token.isNotEmpty) {
+              context.push(AppRoutes.AddNewCategoryScreen);
+            } else {
+              context.push(AppRoutes.LoginPage);
+            }
           },
           icon: const Icon(Icons.add, color: Colors.black),
           label: Text(

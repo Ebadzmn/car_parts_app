@@ -58,8 +58,25 @@ class LoginPage extends StatelessWidget {
             if (Navigator.canPop(context)) Navigator.pop(context);
 
             if (state is AuthError) {
+              String errorMessage = state.message.replaceAll('Exception: ', '');
+              if (errorMessage.contains('DioError')) {
+                final RegExp regex = RegExp(r'message:\s*([^,}]+)');
+                final match = regex.firstMatch(errorMessage);
+                if (match != null) {
+                  errorMessage = match.group(1)?.trim() ?? errorMessage;
+                } else {
+                  errorMessage = 'Login failed. Please check your credentials.';
+                }
+              }
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(state.message)),
+                SnackBar(
+                  content: Text(
+                    errorMessage,
+                    style: GoogleFonts.montserrat(),
+                  ),
+                  backgroundColor: Colors.redAccent,
+                  behavior: SnackBarBehavior.floating,
+                ),
               );
             } else if (state is SignInSuccess) {
               context.read<UserProfileBloc>().add(const GetUserProfileEvent());

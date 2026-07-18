@@ -552,7 +552,11 @@ class CarDetailsPage extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: () => _launchWhatsApp(product?.seller.whatsappNumber ?? ''),
+                        onPressed: () => _launchWhatsApp(
+                          product?.seller.whatsappNumber ?? '',
+                          product?.title ?? 'Product',
+                          productId,
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green,
                           shape: RoundedRectangleBorder(
@@ -587,20 +591,31 @@ class CarDetailsPage extends StatelessWidget {
                           final lat = product?.seller.lat ?? 0.0;
                           final lng = product?.seller.lng ?? 0.0;
                           if (lat != 0.0 && lng != 0.0) {
-                            final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng');
+                            final uri = Uri.parse(
+                              'https://www.google.com/maps/search/?api=1&query=$lat,$lng',
+                            );
                             if (await canLaunchUrl(uri)) {
-                              await launchUrl(uri, mode: LaunchMode.externalApplication);
+                              await launchUrl(
+                                uri,
+                                mode: LaunchMode.externalApplication,
+                              );
                             } else {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Could not open map')),
+                                  const SnackBar(
+                                    content: Text('Could not open map'),
+                                  ),
                                 );
                               }
                             }
                           } else {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Seller location not available')),
+                                const SnackBar(
+                                  content: Text(
+                                    'Seller location not available',
+                                  ),
+                                ),
                               );
                             }
                           }
@@ -893,11 +908,15 @@ class CarDetailsPage extends StatelessWidget {
   }
 
   // ── WHATSAPP LAUNCH ──
-  Future<void> _launchWhatsApp(String phone) async {
+  Future<void> _launchWhatsApp(
+    String phone,
+    String title,
+    String prodId,
+  ) async {
     if (phone.isEmpty) return;
     // Remove all non-numeric characters (including +)
     final cleaned = phone.replaceAll(RegExp(r'[^0-9]'), '');
-    
+
     String formattedPhone = cleaned;
 
     // If it's 10 digits, prepend 1 (US/Canada country code)
@@ -908,8 +927,12 @@ class CarDetailsPage extends StatelessWidget {
     else if (cleaned.startsWith('0') && cleaned.length == 11) {
       formattedPhone = '88$cleaned';
     }
-    
-    final uri = Uri.parse('https://wa.me/$formattedPhone');
+
+    final message =
+        'Hi, I am interested in your product: $title and Link: https://www.jbay.shop/product/$prodId';
+    final uri = Uri.parse(
+      'https://wa.me/$formattedPhone?text=${Uri.encodeComponent(message)}',
+    );
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
