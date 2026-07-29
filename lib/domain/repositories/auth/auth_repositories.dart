@@ -14,4 +14,5 @@ abstract class AuthRepositories {
   );
   Future<Either<Failure, LoginResponseModel>> signIn(SignInModel signInModel);
   Future<Either<Failure, ProfileEntity>> getUserProfile();
+  Future<Either<Failure, dynamic>> deleteAccount(String password);
 }

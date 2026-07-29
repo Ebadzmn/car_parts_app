@@ -60,3 +60,14 @@ class GetUserProfileUsecase {
 //     return await authRepositories.checkInStatus(token);
 //   }
 // }
+
+class DeleteAccountUsecase {
+  final AuthRepositories authRepositories;
+
+  DeleteAccountUsecase({required this.authRepositories});
+
+  Future<Either<Failure, dynamic>> deleteAccount(String password) async {
+    return await authRepositories.deleteAccount(password);
+  }
+}
+

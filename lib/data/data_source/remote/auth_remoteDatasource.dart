@@ -16,6 +16,7 @@ abstract class AuthRemoteDatasource {
   );
   Future<LoginResponseModel> signIn(SignInModel signInModel);
   Future<ProfileModel> getUserProfile();
+  Future<Map<String, dynamic>> deleteAccount(String password);
 }
 
 class AuthRemotedatasourceImpl extends AuthRemoteDatasource {
@@ -130,6 +131,38 @@ class AuthRemotedatasourceImpl extends AuthRemoteDatasource {
       }
     } catch (e) {
       throw Exception('Unknown error getUserProfile: $e');
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> deleteAccount(String password) async {
+    final token = await authLocalDatasource.getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Unauthenticated: Access token is missing');
+    }
+
+    try {
+      final response = await dio.delete(
+        ApiUrls.deleteAccount,
+        data: {'password': password},
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = response.data as Map<String, dynamic>;
+        print('Delete Account Response: $data');
+        return data;
+      }
+
+      throw Exception(
+        'Delete account failed: ${response.statusCode} ${response.statusMessage}',
+      );
+    } on DioError catch (e) {
+      final msg = e.response?.data ?? e.message;
+      throw Exception('DioError deleteAccount: $msg');
+    } catch (e) {
+      throw Exception('Unknown error deleteAccount: $e');
     }
   }
 }

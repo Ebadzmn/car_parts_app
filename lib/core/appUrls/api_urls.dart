@@ -18,4 +18,5 @@ class ApiUrls {
   static const String productReviews = '/review/product';
   static const String terms = '/terms';
   static const String privacyPolicy = '/privacy-policy';
+  static const String deleteAccount = '/user/delete-account';
 }

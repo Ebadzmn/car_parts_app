@@ -77,7 +77,7 @@ Future<void> init() async {
   sl.registerFactory(() => AuthBloc(sl(), sl(), sl(), sl()));
   sl.registerFactory(() => CategoryBloc(categoryUsecase: sl()));
   sl.registerFactory(() => ProductAdvamceBloc(sl()));
-  sl.registerFactory(() => UserProfileBloc(sl()));
+  sl.registerFactory(() => UserProfileBloc(sl(), sl()));
   sl.registerFactory(() => ReviewSubmitBloc(networkCaller: sl()));
 
   sl.registerLazySingleton(() => ProductUsecase(sl()));
@@ -88,6 +88,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => VerifyAccountUsecase(authRepositories: sl()));
   sl.registerLazySingleton(() => SignInUsecase(authRepositories: sl()));
   sl.registerLazySingleton(() => GetUserProfileUsecase(authRepositories: sl()));
+  sl.registerLazySingleton(() => DeleteAccountUsecase(authRepositories: sl()));
 
   sl.registerLazySingleton<ProductRepositories>(
     () => ProductRepositoriesImpl(sl()),

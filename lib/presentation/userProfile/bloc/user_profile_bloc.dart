@@ -8,9 +8,11 @@ part 'user_profile_state.dart';
 
 class UserProfileBloc extends Bloc<UserProfileEvent, UserProfileState> {
   final GetUserProfileUsecase getUserProfileUsecase;
-  UserProfileBloc(this.getUserProfileUsecase) : super(UserProfileInitial()) {
+  final DeleteAccountUsecase deleteAccountUsecase;
+  UserProfileBloc(this.getUserProfileUsecase, this.deleteAccountUsecase) : super(UserProfileInitial()) {
     on<GetUserProfileEvent>(_onProfileRequested);
     on<ResetUserProfileEvent>(_onProfileReset);
+    on<DeleteAccountEvent>(_onDeleteAccount);
   }
   Future<void> _onProfileRequested(
     GetUserProfileEvent event,
@@ -26,5 +28,17 @@ class UserProfileBloc extends Bloc<UserProfileEvent, UserProfileState> {
     Emitter<UserProfileState> emit,
   ) {
     emit(UserProfileInitial());
+  }
+
+  Future<void> _onDeleteAccount(
+    DeleteAccountEvent event,
+    Emitter<UserProfileState> emit,
+  ) async {
+    emit(DeleteAccountLoading());
+    final result = await deleteAccountUsecase.deleteAccount(event.password);
+    result.fold(
+      (l) => emit(DeleteAccountError(l.message)),
+      (r) => emit(DeleteAccountSuccess()),
+    );
   }
 }

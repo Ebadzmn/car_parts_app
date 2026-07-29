@@ -72,6 +72,7 @@ class UserProfile extends StatelessWidget {
   }
 
   void _showDeleteAccountDialog(BuildContext context) {
+    final passwordController = TextEditingController();
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -88,12 +89,36 @@ class UserProfile extends StatelessWidget {
             color: Colors.white,
           ),
         ),
-        content: Text(
-          'Are you sure you want to delete your account?',
-          style: GoogleFonts.montserrat(
-            fontSize: 14.sp,
-            color: Colors.grey.shade300,
-          ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Are you sure you want to delete your account? Please enter your current password to confirm.',
+              style: GoogleFonts.montserrat(
+                fontSize: 14.sp,
+                color: Colors.grey.shade300,
+              ),
+            ),
+            SizedBox(height: 16.h),
+            TextField(
+              controller: passwordController,
+              obscureText: true,
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                hintText: 'Enter password',
+                hintStyle: const TextStyle(color: Colors.grey),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: const BorderSide(color: Colors.grey),
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: const BorderSide(color: Colors.green),
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -114,9 +139,16 @@ class UserProfile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8.r),
               ),
             ),
-            onPressed: () async {
+            onPressed: () {
+              final password = passwordController.text.trim();
+              if (password.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Password is required')),
+                );
+                return;
+              }
               Navigator.of(dialogContext).pop();
-              await _performLogout(context);
+              context.read<UserProfileBloc>().add(DeleteAccountEvent(password));
             },
             child: Text(
               'Delete',
@@ -139,21 +171,43 @@ class UserProfile extends StatelessWidget {
       _checkLocalTokenAndDispatch(context);
     });
 
-    return BlocListener<AuthBloc, AuthState>(
-      listener: (context, state) {
-        if (state is AuthLoading) {
-          _showLoadingDialog(context);
-        } else {
-          _hideDialogIfOpen(context);
-        }
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AuthBloc, AuthState>(
+          listener: (context, state) {
+            if (state is AuthLoading) {
+              _showLoadingDialog(context);
+            } else {
+              _hideDialogIfOpen(context);
+            }
 
-        if (state is AuthError) {
-          _hideDialogIfOpen(context);
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            context.go(AppRoutes.LoginPage);
-          });
-        }
-      },
+            if (state is AuthError) {
+              _hideDialogIfOpen(context);
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                context.go(AppRoutes.LoginPage);
+              });
+            }
+          },
+        ),
+        BlocListener<UserProfileBloc, UserProfileState>(
+          listener: (context, state) {
+            if (state is DeleteAccountLoading) {
+              _showLoadingDialog(context);
+            } else if (state is DeleteAccountSuccess) {
+              _hideDialogIfOpen(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Account deleted successfully')),
+              );
+              _performLogout(context);
+            } else if (state is DeleteAccountError) {
+              _hideDialogIfOpen(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(state.message)),
+              );
+            }
+          },
+        ),
+      ],
       child: Scaffold(
         body: SafeArea(
           child: Center(

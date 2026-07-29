@@ -54,4 +54,14 @@ class AuthRepositoriesImpl implements AuthRepositories {
       return Left(Failure(message: e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, dynamic>> deleteAccount(String password) async {
+    try {
+      final data = await authRemoteDatasource.deleteAccount(password);
+      return Right(data);
+    } catch (e) {
+      return Left(Failure(message: e.toString()));
+    }
+  }
 }

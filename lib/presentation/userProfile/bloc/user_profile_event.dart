@@ -14,3 +14,11 @@ class GetUserProfileEvent extends UserProfileEvent {
 class ResetUserProfileEvent extends UserProfileEvent {
   const ResetUserProfileEvent();
 }
+
+class DeleteAccountEvent extends UserProfileEvent {
+  final String password;
+  const DeleteAccountEvent(this.password);
+
+  @override
+  List<Object> get props => [password];
+}

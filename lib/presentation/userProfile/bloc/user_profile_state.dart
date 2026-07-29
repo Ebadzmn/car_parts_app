@@ -23,3 +23,12 @@ final class UserError extends UserProfileState {
   final String message;
   const UserError(this.message);
 }
+
+final class DeleteAccountLoading extends UserProfileState {}
+
+final class DeleteAccountSuccess extends UserProfileState {}
+
+final class DeleteAccountError extends UserProfileState {
+  final String message;
+  const DeleteAccountError(this.message);
+}
