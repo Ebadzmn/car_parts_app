@@ -7,6 +7,7 @@ class CustomPhoneField extends StatefulWidget {
   final String hintText;
   final TextEditingController? controller;
   final Function(String)? onChanged;
+  final int? maxLength;
 
   const CustomPhoneField({
     super.key,
@@ -14,6 +15,7 @@ class CustomPhoneField extends StatefulWidget {
     required this.hintText,
     this.controller,
     this.onChanged,
+    this.maxLength,
   });
 
   @override
@@ -105,6 +107,8 @@ class _CustomPhoneFieldState extends State<CustomPhoneField> {
               Expanded(
                 child: TextFormField(
                   controller: widget.controller,
+                  maxLength: widget.maxLength,
+                  buildCounter: (BuildContext context, { int? currentLength, int? maxLength, bool? isFocused }) => null,
                   keyboardType: TextInputType.phone,
                   style: GoogleFonts.montserrat(fontSize: 12.sp, color: Colors.white),
                   decoration: InputDecoration(

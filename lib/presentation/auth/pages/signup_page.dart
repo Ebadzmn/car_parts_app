@@ -126,6 +126,7 @@ class SignupPage extends StatelessWidget {
                   controller: contactController,
                   label: 'Contact Number',
                   hintText: 'Please enter your contact number',
+                  maxLength: 7,
                   onChanged: (phone) {
                     completeContactNumber.value = phone;
                   },

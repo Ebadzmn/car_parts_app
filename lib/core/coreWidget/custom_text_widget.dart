@@ -11,6 +11,7 @@ class CustomTextField extends StatelessWidget {
   final Function(String)? onChanged;
   final int maxLines;
   final String? Function(String?)? validator;
+  final int? maxLength;
 
   const CustomTextField({
     super.key,
@@ -22,6 +23,7 @@ class CustomTextField extends StatelessWidget {
     this.onChanged,
     this.maxLines = 1,
     this.validator,
+    this.maxLength,
   });
 
   @override
@@ -49,6 +51,8 @@ class CustomTextField extends StatelessWidget {
           /// TextField
           TextFormField(
             controller: controller,
+            maxLength: maxLength,
+            buildCounter: (BuildContext context, { int? currentLength, int? maxLength, bool? isFocused }) => null,
             keyboardType: keyboardType,
             obscureText: obscureText,
             maxLines: maxLines,

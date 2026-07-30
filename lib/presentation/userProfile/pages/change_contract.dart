@@ -111,6 +111,7 @@ class ChangeContract extends StatelessWidget {
                 CustomTextField(
                   label: 'Phone Number',
                   hintText: 'Enter your Phone number',
+                  maxLength: 7,
                 ),
 
                 SizedBox(height: 12.h),
